@@ -14,6 +14,7 @@
     explodeRatio: 0,
     onSnapCallback: null,
     onExplodeCallback: null,
+    onInteractCallback: null,
     toastTimer: null
   };
 
@@ -136,6 +137,9 @@
 
   function onPointerDown(e, piece) {
     e.stopPropagation();
+    if (typeof dragState.onInteractCallback === 'function') {
+      dragState.onInteractCallback();
+    }
     dragState.selectedId = piece.id;
     renderOrderBringToFront(piece);
 
@@ -279,6 +283,7 @@
     dragState.layerAnchors = document.getElementById('layer-anchors');
     dragState.onSnapCallback = options && options.onSnap ? options.onSnap : null;
     dragState.onExplodeCallback = options && options.onExplode ? options.onExplode : null;
+    dragState.onInteractCallback = options && options.onInteract ? options.onInteract : null;
 
     if (dragState.svg) {
       dragState.svg.addEventListener('pointermove', onPointerMove);

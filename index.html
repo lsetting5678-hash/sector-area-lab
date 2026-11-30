@@ -95,6 +95,14 @@
           <div class="level-tools" id="level-tools"></div>
         </div>
 
+        <!-- 步驟一二三四快速選擇列（方便停留在不懂的步驟）＋ 一鍵示範播放鈕 -->
+        <div class="step-quick-bar" id="step-quick-bar" aria-label="拆解步驟選擇與示範播放">
+          <div class="step-pills-group" id="step-pills-group" role="group" aria-label="拆解步驟一二三四"></div>
+          <button type="button" id="btn-auto-demo" class="demo-play-btn" aria-pressed="false" title="一鍵自動示範操作過程與算式">
+            ▶ 一鍵示範
+          </button>
+        </div>
+
         <!-- SVG 互動工作台 -->
         <div class="svg-stage-wrap" id="svg-stage-wrap" title="雙擊空白處可切換全螢幕">
           <svg id="main-svg" viewBox="-100 -60 620 520" preserveAspectRatio="xMidYMid meet" aria-label="幾何圖形操作畫布">
@@ -133,6 +141,12 @@
 
           <!-- 磁吸回饋 Toast -->
           <div class="snap-toast" id="snap-toast" aria-live="polite" hidden>✨ 已磁吸對齊！</div>
+        </div>
+
+        <!-- 畫布同步算式條（全螢幕與一鍵示範時皆同步顯示目前步驟算式） -->
+        <div class="demo-formula-bar" id="demo-formula-bar" aria-live="polite">
+          <div class="demo-formula-head" id="demo-formula-head">步驟 1</div>
+          <div class="demo-formula-body" id="demo-formula-body"></div>
         </div>
 
         <!-- 底部操作列：透明片工具 + Exploded View 拆解滑桿 -->

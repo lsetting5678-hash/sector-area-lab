@@ -24,6 +24,8 @@ body {
 .canvas-panel,
 .guide-panel,
 .worksheet-toolbar,
+.step-quick-bar,
+.demo-formula-bar,
 .exit-fs-btn {
   display: none !important;
 }

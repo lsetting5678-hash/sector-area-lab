@@ -421,6 +421,136 @@ body.zhuyin-on .translator-box {
   color: #ffffff;
 }
 
+/* 步驟一二三四快速選擇列 ＋ 一鍵示範播放 */
+.step-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--surface-tint-alt);
+  border-bottom: 1px solid var(--border-soft);
+  flex-shrink: 0;
+}
+
+.step-pills-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.step-pill-btn {
+  min-height: 34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border-soft);
+  background: #ffffff;
+  color: var(--text-dark);
+  font-family: var(--font-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+
+.step-pill-btn:hover {
+  border-color: var(--accent-primary);
+  background: var(--surface-tint);
+}
+
+.step-pill-btn.is-active {
+  background: var(--step-current-border);
+  border-color: var(--step-current-border);
+  color: #ffffff;
+  box-shadow: 0 2px 8px var(--step-current-shadow);
+}
+
+.demo-play-btn {
+  min-height: 36px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  border: 2px solid #15803d;
+  background: #15803d;
+  color: #ffffff;
+  font-family: var(--font-main);
+  font-size: 0.92rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.22);
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.demo-play-btn:hover {
+  background: #166534;
+}
+
+.demo-play-btn.is-playing {
+  background: #dc2626;
+  border-color: #dc2626;
+  animation: demoPulse 1.4s infinite;
+}
+
+@keyframes demoPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(220, 38, 38, 0); }
+}
+
+/* 畫布同步算式條 */
+.demo-formula-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  background: #ffffff;
+  border-top: 1.5px solid var(--border-soft);
+  flex-shrink: 0;
+}
+
+.demo-formula-head {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--accent-primary-dark);
+  background: var(--surface-tint);
+  padding: 4px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.demo-formula-body {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  flex: 1;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.demo-formula-body .visual-equation {
+  margin-bottom: 0;
+  padding: 3px 8px;
+}
+
+.demo-formula-body .mini-svg-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.demo-formula-ans {
+  color: #166534;
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.92rem;
+}
+
 /* SVG 互動舞台 */
 .svg-stage-wrap {
   position: relative;
