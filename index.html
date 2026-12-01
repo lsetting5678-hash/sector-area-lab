@@ -3,21 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>複合扇形面積操作與拆解互動教具｜國小六年級數學</title>
+  <title>複合扇形面積互動教具 V2.0｜國小六年級數學</title>
   <link rel="stylesheet" href="./css/style.css" />
   <link rel="stylesheet" href="./css/print.css" media="print" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- 頂部高對比橘黃導覽列 -->
+    <!-- 頂部導覽列 -->
     <header class="top-header" role="banner">
       <div class="header-main">
         <div class="brand-area">
-          <span class="brand-badge" aria-hidden="true">六年級數學｜圓與扇形</span>
+          <span class="brand-badge" aria-hidden="true">六年級數學 V2.0</span>
           <h1 class="app-title">複合扇形面積操作與拆解互動教具</h1>
         </div>
 
         <div class="utility-controls" role="toolbar" aria-label="輔助工具列">
+          <!-- 三種教學模式切換 -->
+          <div class="mode-switch-group" role="group" aria-label="教學模式切換">
+            <button type="button" class="mode-btn is-active" data-mode="guided" title="完全引導：每次一任務、自動示範、結構化填空">完全引導</button>
+            <button type="button" class="mode-btn" data-mode="semi" title="半引導：自行拖曳、顯示目標輪廓與關鍵提示">半引導</button>
+            <button type="button" class="mode-btn" data-mode="independent" title="獨立操作：自由拖曳旋轉與自選算式">獨立操作</button>
+          </div>
+
           <button type="button" id="btn-theme" class="util-btn" title="切換介面配色（粉藍多巴胺／清爽森林）">
             <span class="util-icon">🎨</span>
             <span id="theme-label">配色：粉藍</span>
@@ -29,9 +36,12 @@
           </button>
 
           <div class="tts-group" role="group" aria-label="語音朗讀控制">
-            <button type="button" id="btn-tts-play" class="util-btn" aria-pressed="false" title="朗讀目前題目與步驟">
+            <button type="button" id="btn-tts-play" class="util-btn" aria-pressed="false" title="朗讀目前步驟">
               <span class="util-icon">🔊</span>
-              <span id="tts-play-label">朗讀題目</span>
+              <span id="tts-play-label">朗讀</span>
+            </button>
+            <button type="button" id="btn-tts-replay" class="util-btn" title="重念這一步">
+              <span>🔁 重念</span>
             </button>
             <button type="button" id="btn-tts-rate" class="util-btn util-btn-rate" data-rate="1" title="切換語音速度">
               <span id="tts-rate-label">1.0x 正常</span>
@@ -40,8 +50,12 @@
         </div>
       </div>
 
-      <!-- 五大關卡切換膠囊鈕 -->
+      <!-- 六大關卡切換膠囊鈕（含關卡 0 先備概念） -->
       <nav class="level-nav" aria-label="教學關卡切換">
+        <button type="button" class="level-pill" data-level="0">
+          <span class="pill-num">0</span>
+          <span>先備概念</span>
+        </button>
         <button type="button" class="level-pill is-active" data-level="1">
           <span class="pill-num">1</span>
           <span>深綠色葉子</span>
@@ -65,9 +79,12 @@
       </nav>
     </header>
 
-    <!-- 主工作區：關卡 1~4 為左 60% 畫布 + 右 40% 引導卡；關卡 5 為獨立 A4 學習單區 -->
+    <!-- 主工作區 -->
     <main class="main-workspace" id="main-workspace">
-      <!-- 左側 60%：題目與互動操作畫布 -->
+      <!-- 關卡 0：先備圖形概念獨立區 -->
+      <section class="level0-panel" id="level0-container" hidden aria-label="關卡 0 先備圖形概念"></section>
+
+      <!-- 左側：題目與三區連動操作畫布 -->
       <section class="canvas-panel" id="canvas-panel" aria-label="互動操作畫布區">
         <div class="canvas-topbar">
           <div class="question-banner" id="question-banner">
@@ -75,16 +92,18 @@
             <p class="q-text" id="q-text"></p>
           </div>
           <div class="canvas-actions-top">
-            <button type="button" id="btn-fullscreen" class="fs-btn" title="全螢幕放大操作區（或雙擊畫布空白處）">
-              ⛶ 全螢幕放大
+            <button type="button" id="btn-fullscreen" class="fs-btn" title="全螢幕放大操作區">
+              ⛶ 全螢幕
             </button>
           </div>
         </div>
 
-        <!-- 全螢幕模式右上角固定縮小還原鈕 -->
-        <button type="button" id="btn-exit-fullscreen" class="exit-fs-btn" hidden>
-          ✕ 縮小還原 (ESC)
-        </button>
+        <!-- 全螢幕專屬浮動控制列（保留目前步驟、語音與下一步） -->
+        <div class="fs-floating-controls" id="fs-floating-controls" hidden>
+          <button type="button" id="btn-fs-speak" class="fs-ctrl-btn">🔊 念這步</button>
+          <button type="button" id="btn-fs-next" class="fs-ctrl-btn fs-ctrl-primary">下一步 ➡</button>
+          <button type="button" id="btn-exit-fullscreen" class="exit-fs-btn">✕ 縮小 (ESC)</button>
+        </div>
 
         <!-- 邊長切換與關卡專屬工具列 -->
         <div class="canvas-controls-bar" id="canvas-controls-bar">
@@ -95,124 +114,160 @@
           <div class="level-tools" id="level-tools"></div>
         </div>
 
-        <!-- 步驟一二三四快速選擇列（方便停留在不懂的步驟）＋ 一鍵示範播放鈕 -->
+        <!-- 步驟快速選擇列 ＋ 一鍵示範播放控制 -->
         <div class="step-quick-bar" id="step-quick-bar" aria-label="拆解步驟選擇與示範播放">
-          <div class="step-pills-group" id="step-pills-group" role="group" aria-label="拆解步驟一二三四"></div>
-          <button type="button" id="btn-auto-demo" class="demo-play-btn" aria-pressed="false" title="一鍵自動示範操作過程與算式">
-            ▶ 一鍵示範
-          </button>
+          <div class="step-pills-group" id="step-pills-group" role="group" aria-label="拆解步驟選擇"></div>
+          <div class="demo-playback-group">
+            <button type="button" id="btn-auto-demo" class="demo-play-btn" aria-pressed="false" title="一鍵自動示範操作過程">
+              ▶ 一鍵示範
+            </button>
+            <button type="button" id="btn-demo-instant" class="action-btn demo-instant-btn" title="立即完成目前步驟動畫">
+              ⏭ 立即完成
+            </button>
+          </div>
         </div>
 
-        <!-- SVG 互動工作台 -->
-        <div class="svg-stage-wrap" id="svg-stage-wrap" title="雙擊空白處可切換全螢幕">
-          <svg id="main-svg" viewBox="-100 -60 620 520" preserveAspectRatio="xMidYMid meet" aria-label="幾何圖形操作畫布">
-            <defs>
-              <!-- 扣除區域：藍白斜線樣式 -->
-              <pattern id="pattern-deduct" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <rect width="14" height="14" fill="rgba(37, 99, 235, 0.18)" />
-                <line x1="0" y1="0" x2="0" y2="14" stroke="#2563eb" stroke-width="3.5" stroke-opacity="0.45" />
-              </pattern>
-              <!-- 白色斜線（用於深色背景上標示扣除） -->
-              <pattern id="pattern-deduct-white" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
-                <rect width="14" height="14" fill="rgba(59, 130, 246, 0.22)" />
-                <line x1="0" y1="0" x2="0" y2="14" stroke="#ffffff" stroke-width="3" stroke-opacity="0.7" />
-              </pattern>
-              <!-- 陰影濾鏡 -->
-              <filter id="piece-shadow" x="-15%" y="-15%" width="130%" height="130%">
-                <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.18" />
-              </filter>
-              <!-- 磁吸對齊發光提示 -->
-              <filter id="snap-glow" x="-20%" y="-20%" width="140%" height="140%">
-                <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#f59e0b" flood-opacity="0.9" />
-              </filter>
-            </defs>
+        <!-- 三區視覺對照區：1. 原始題目區（固定不動）＋ 2. 操作示範區 ＋ 3. 拆解結果區 -->
+        <div class="three-zone-grid" id="three-zone-grid">
+          <!-- 區 1：原始題目區（固定不動，手機／平板自動保持縮圖釘選） -->
+          <div class="zone-card zone-original" id="zone-original" aria-label="原始題目區">
+            <div class="zone-head">
+              <span class="zone-title">📌 原始題目區（固定對照）</span>
+            </div>
+            <div class="zone-svg-box">
+              <svg id="original-svg" viewBox="-30 -30 260 250" preserveAspectRatio="xMidYMid meet" aria-label="固定原圖對照"></svg>
+            </div>
+          </div>
 
-            <!-- 靜態背景與題目圖層 -->
-            <g id="layer-base"></g>
-            <!-- 田字格 / 輔助線圖層 -->
-            <g id="layer-grid"></g>
-            <!-- 磁吸目標錨點提示圖層 -->
-            <g id="layer-anchors"></g>
-            <!-- 可拖曳透明片 / 遮罩圖層 -->
-            <g id="layer-draggables"></g>
-            <!-- 尺寸標註圖層 -->
-            <g id="layer-labels"></g>
-          </svg>
+          <!-- 區 2：操作示範區 -->
+          <div class="zone-card zone-stage" id="svg-stage-wrap" title="雙擊空白處可切換全螢幕" aria-label="操作示範區">
+            <svg id="main-svg" viewBox="-100 -60 620 520" preserveAspectRatio="xMidYMid meet" aria-label="幾何圖形操作畫布">
+              <defs>
+                <!-- 扣除區域：淡紅斜線填充 -->
+                <pattern id="pattern-deduct-red" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                  <rect width="12" height="12" fill="rgba(239, 68, 68, 0.16)" />
+                  <line x1="0" y1="0" x2="0" y2="12" stroke="#dc2626" stroke-width="2.8" stroke-opacity="0.65" />
+                </pattern>
+                <!-- 目標區域：綠色斜線紋理輔助 -->
+                <pattern id="pattern-target-green" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+                  <rect width="12" height="12" fill="rgba(21, 128, 61, 0.24)" />
+                  <line x1="0" y1="0" x2="0" y2="12" stroke="#15803d" stroke-width="2.4" stroke-opacity="0.45" />
+                </pattern>
+                <filter id="piece-shadow" x="-15%" y="-15%" width="130%" height="130%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.16" />
+                </filter>
+                <filter id="snap-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="0" stdDeviation="5" flood-color="#15803d" flood-opacity="0.85" />
+                </filter>
+              </defs>
 
-          <!-- 磁吸回饋 Toast -->
-          <div class="snap-toast" id="snap-toast" aria-live="polite" hidden>✨ 已磁吸對齊！</div>
+              <!-- 靜態空白底板 -->
+              <g id="layer-base"></g>
+              <!-- 原始位置灰色虛線空框 -->
+              <g id="layer-ghosts"></g>
+              <!-- 田字格 / 輔助線 -->
+              <g id="layer-grid"></g>
+              <!-- 磁吸目標輪廓與方向提示箭頭 -->
+              <g id="layer-anchors"></g>
+              <!-- 可拖曳／可旋轉基本圖形（含身分編號 A, B, C） -->
+              <g id="layer-draggables"></g>
+              <!-- 6 步驟慢速旋轉引導（圓心、角點、目標虛線輪廓、方向箭頭） -->
+              <g id="layer-rotation-guide"></g>
+              <!-- 尺寸與身分標註 -->
+              <g id="layer-labels"></g>
+            </svg>
+
+            <div class="snap-toast" id="snap-toast" aria-live="polite" hidden>✨ 已對齊目標位置！</div>
+          </div>
+
+          <!-- 區 3：拆解結果區 -->
+          <div class="zone-card zone-result" id="zone-result" aria-label="拆解結果區">
+            <div class="zone-head">
+              <span class="zone-title">🧩 拆解結果與面積關係</span>
+            </div>
+            <div class="result-items" id="result-items"></div>
+          </div>
         </div>
 
-        <!-- 畫布同步算式條（全螢幕與一鍵示範時皆同步顯示目前步驟算式） -->
+        <!-- 畫布同步算式條 -->
         <div class="demo-formula-bar" id="demo-formula-bar" aria-live="polite">
-          <div class="demo-formula-head" id="demo-formula-head">步驟 1</div>
+          <div class="demo-formula-head" id="demo-formula-head">STEP 1</div>
           <div class="demo-formula-body" id="demo-formula-body"></div>
         </div>
 
-        <!-- 底部操作列：透明片工具 + Exploded View 拆解滑桿 -->
+        <!-- 底部操作列：固定階段拆解按鈕（合起來／拉開一點／完全拆開）＋ 進階工具 -->
         <div class="canvas-bottom-bar" id="canvas-bottom-bar">
           <div class="piece-actions" id="piece-actions">
-            <button type="button" id="btn-rotate-piece" class="action-btn" title="將選取的透明片旋轉 90 度">
-              ↻ 旋轉 90°
+            <button type="button" id="btn-rotate-piece" class="action-btn" title="慢速示範旋轉 90°（先顯示目標輪廓）">
+              ↻ 慢速旋轉 90°
             </button>
-            <button type="button" id="btn-reset-pieces" class="action-btn" title="將所有透明片與便利貼歸位">
-              ↺ 一鍵歸位
+            <button type="button" id="btn-reset-pieces" class="action-btn" title="將所有圖形歸位">
+              ↺ 歸位
             </button>
           </div>
 
           <div class="explode-control" id="explode-control">
-            <button type="button" id="btn-explode-collapse" class="explode-big-btn" title="將圖層合起來">
-              合起來
-            </button>
-            <div class="explode-slider-wrap">
-              <label for="explode-slider" class="sr-only">拉開拆解滑桿</label>
+            <div class="explode-stage-btns" role="group" aria-label="固定階段拆解">
+              <button type="button" id="btn-stage-0" class="explode-big-btn is-active" data-stage="0">合起來</button>
+              <button type="button" id="btn-stage-1" class="explode-big-btn" data-stage="0.45">拉開一點</button>
+              <button type="button" id="btn-stage-2" class="explode-big-btn explode-big-btn-accent" data-stage="1">完全拆開</button>
+            </div>
+            <div class="explode-slider-wrap" id="explode-slider-wrap">
+              <label for="explode-slider" class="sr-only">進階拆解微調滑桿</label>
               <input type="range" id="explode-slider" min="0" max="100" value="0" />
             </div>
-            <button type="button" id="btn-explode-expand" class="explode-big-btn explode-big-btn-accent" title="將圖層拉開看">
-              拉開看
-            </button>
           </div>
         </div>
       </section>
 
-      <!-- 右側 40%：階梯式引導解題卡 -->
+      <!-- 右側：階梯式 7 步 SOP 解題引導卡 -->
       <aside class="guide-panel" id="guide-panel" aria-label="階梯式引導解題卡">
         <div class="guide-header">
           <h2 class="guide-title" id="guide-title">解題步驟引導</h2>
           <div class="strategy-switch" id="strategy-switch"></div>
         </div>
 
-        <!-- 顏色語意圖例 -->
-        <div class="legend-bar" aria-label="顏色語意說明">
-          <span class="legend-item"><i class="swatch swatch-target"></i> 要算的面積</span>
-          <span class="legend-item"><i class="swatch swatch-deduct"></i> 扣掉不要的</span>
-          <span class="legend-item"><i class="swatch swatch-note"></i> 便利貼遮罩</span>
+        <!-- 全站一致數學功能色圖例（搭配框線與紋理） -->
+        <div class="legend-bar" aria-label="數學功能色圖例">
+          <span class="legend-item"><i class="swatch swatch-target"></i> 目標面積</span>
+          <span class="legend-item"><i class="swatch swatch-deduct"></i> 需要扣除</span>
+          <span class="legend-item"><i class="swatch swatch-active"></i> 操作圖形</span>
+          <span class="legend-item"><i class="swatch swatch-ghost"></i> 原始位置</span>
         </div>
 
         <!-- 步驟卡片列表 -->
         <div class="steps-container" id="steps-container"></div>
 
-        <!-- 算式翻譯 / 互動提示氣泡 -->
+        <!-- 語音／操作溫和提示框 -->
         <div class="translator-box" id="translator-box" hidden></div>
 
         <!-- 步驟控制底部列 -->
         <div class="guide-footer">
           <button type="button" id="btn-prev-step" class="step-nav-btn">⬅ 上一步</button>
-          <span class="step-counter" id="step-counter">步驟 1 / 4</span>
+          <span class="step-counter" id="step-counter">STEP 1 / 7</span>
           <button type="button" id="btn-next-step" class="step-nav-btn step-nav-btn-primary">下一步 ➡</button>
         </div>
       </aside>
 
-      <!-- 關卡五專用：獨立 A4 學習單預覽區（overflow-x: auto 隔離寬度） -->
+      <!-- 關卡五專用：A4 黑白省墨學習單（A/B/C 三版 + 每頁 2 題 / 1 題放大版 + 教師解答版） -->
       <section class="worksheet-panel" id="worksheet-panel" hidden aria-label="A4 黑白省墨學習單">
         <div class="worksheet-toolbar">
           <div class="ws-info">
-            <h2>A4 黑白省墨學習單（漸進式鷹架褪除）</h2>
-            <p>共 4 題，每頁 A4 固定排版 2 題（自動分為 2 頁），字體 15pt，列印時自動轉為純黑白省墨斜線。</p>
+            <h2>A4 黑白省墨學習單</h2>
+            <p id="ws-subtitle">純黑白實線／虛線／斜線紋理，題目與步驟不跨頁切斷。</p>
           </div>
           <div class="ws-actions">
-            <button type="button" id="btn-ws-toggle-ans" class="action-btn">👁 顯示參考答案</button>
-            <button type="button" id="btn-ws-print" class="explode-big-btn explode-big-btn-accent">🖨 列印 A4 學習單</button>
+            <div class="ws-seg-group" role="group" aria-label="學習單難度版本">
+              <button type="button" class="chip-btn" data-ws-ver="A">A版：獨立作答</button>
+              <button type="button" class="chip-btn" data-ws-ver="B">B版：部分提示</button>
+              <button type="button" class="chip-btn is-active" data-ws-ver="C">C版：完整鷹架</button>
+            </div>
+            <div class="ws-seg-group" role="group" aria-label="每頁題數與字體大小">
+              <button type="button" class="chip-btn is-active" data-ws-layout="2">每頁 2 題 (15pt)</button>
+              <button type="button" class="chip-btn" data-ws-layout="1">每頁 1 題放大 (19pt)</button>
+            </div>
+            <button type="button" id="btn-ws-toggle-ans" class="action-btn">👁 教師解答版：關</button>
+            <button type="button" id="btn-ws-print" class="explode-big-btn explode-big-btn-accent">🖨 列印／另存 PDF</button>
           </div>
         </div>
         <div class="worksheet-scroll-container" id="worksheet-scroll-container">
@@ -223,6 +278,8 @@
   </div>
 
   <script src="./js/tts-ruby.js"></script>
+  <script src="./js/math-data.js"></script>
+  <script src="./js/level0.js"></script>
   <script src="./js/canvas-drag.js"></script>
   <script src="./js/levels.js"></script>
   <script src="./js/worksheet.js"></script>

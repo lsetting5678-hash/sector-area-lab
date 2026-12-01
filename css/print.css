@@ -23,9 +23,11 @@ body {
 .top-header,
 .canvas-panel,
 .guide-panel,
+.level0-panel,
 .worksheet-toolbar,
 .step-quick-bar,
 .demo-formula-bar,
+.fs-floating-controls,
 .exit-fs-btn {
   display: none !important;
 }

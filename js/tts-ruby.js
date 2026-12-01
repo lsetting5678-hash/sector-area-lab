@@ -5,6 +5,7 @@
     zhuyinOn: false,
     rate: 1.0,
     isSpeaking: false,
+    lastText: '',
     getSpeechText: null
   };
 
@@ -24,9 +25,8 @@
     if (btn) btn.dataset.rate = String(state.rate);
     if (label) label.textContent = state.rate === 0.7 ? '0.7x 慢速' : '1.0x 正常';
 
-    if (state.isSpeaking) {
-      stopSpeak();
-      speakCurrent();
+    if (state.isSpeaking && state.lastText) {
+      speakText(state.lastText);
     }
   }
 
@@ -42,26 +42,40 @@
     const btn = document.getElementById('btn-tts-play');
     const label = document.getElementById('tts-play-label');
     if (btn) btn.setAttribute('aria-pressed', String(state.isSpeaking));
-    if (label) label.textContent = state.isSpeaking ? '停止朗讀' : '朗讀題目';
+    if (label) label.textContent = state.isSpeaking ? '停止' : '朗讀';
+  }
+
+  function showTextFallbackNotice(text) {
+    const box = document.getElementById('translator-box');
+    if (!box) return;
+    box.textContent = `🔇 此裝置目前無離線中文語音引擎，請看文字提示：${text}`;
+    box.hidden = false;
   }
 
   function speakText(text) {
-    if (!('speechSynthesis' in window)) {
-      alert('此瀏覽器不支援語音朗讀功能，請改用 Chrome、Edge 或 Safari。');
-      return;
-    }
     stopSpeak();
     if (!text) return;
+    state.lastText = text;
+
+    if (!('speechSynthesis' in window)) {
+      showTextFallbackNotice(text);
+      return;
+    }
+
+    const voices = window.speechSynthesis.getVoices();
+    const twVoice = voices.find((v) => v.lang === 'zh-TW' || v.lang === 'zh_TW')
+      || voices.find((v) => v.lang && v.lang.startsWith('zh'));
+
+    // 若離線且裝置完全無中文語音引擎，提供清楚文字替代提示
+    if (!navigator.onLine && voices.length > 0 && !twVoice) {
+      showTextFallbackNotice(text);
+      return;
+    }
 
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'zh-TW';
     utter.rate = state.rate;
     utter.pitch = 1.0;
-
-    // 優先挑選繁體中文語音
-    const voices = window.speechSynthesis.getVoices();
-    const twVoice = voices.find((v) => v.lang === 'zh-TW' || v.lang === 'zh_TW')
-      || voices.find((v) => v.lang && v.lang.startsWith('zh'));
     if (twVoice) utter.voice = twVoice;
 
     utter.onend = function () {
@@ -87,15 +101,22 @@
     speakText(text);
   }
 
+  function replayCurrent() {
+    const text = (typeof state.getSpeechText === 'function' ? state.getSpeechText() : '') || state.lastText;
+    speakText(text);
+  }
+
   function init(options) {
     state.getSpeechText = options && options.getSpeechText ? options.getSpeechText : null;
 
     const btnZhuyin = document.getElementById('btn-zhuyin');
     const btnPlay = document.getElementById('btn-tts-play');
+    const btnReplay = document.getElementById('btn-tts-replay');
     const btnRate = document.getElementById('btn-tts-rate');
 
     if (btnZhuyin) btnZhuyin.addEventListener('click', toggleZhuyin);
     if (btnPlay) btnPlay.addEventListener('click', speakCurrent);
+    if (btnReplay) btnReplay.addEventListener('click', replayCurrent);
     if (btnRate) btnRate.addEventListener('click', toggleRate);
 
     if ('speechSynthesis' in window) {
@@ -106,6 +127,7 @@
   window.TtsRuby = {
     init,
     speakText,
-    stopSpeak
+    stopSpeak,
+    replayCurrent
   };
 })();
