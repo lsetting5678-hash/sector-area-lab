@@ -84,14 +84,14 @@
           <div class="ws-free-box"><span class="ws-blank-line" style="border:none; text-align:left;">4÷2＝2；(2×2×3.14×1/4×2－2×2)×4＝9.12</span></div>
           <div class="ws-ans-line">答：大約 <span class="ws-blank-line">9.12</span> 平方公分</div>`,
         B: `
-          <div>提示：先算左上 1 小格（邊長 2 cm）的 1 片花瓣，再 × 4</div>
-          <div class="ws-free-box"><span class="ws-blank-line" style="border:none; text-align:left;">1片花瓣＝2.28；2.28×4＝9.12</span></div>
+          <div>提示：先算 1 個半片花瓣（小 1/4 圓 － 小三角形），再 × 8</div>
+          <div class="ws-free-box"><span class="ws-blank-line" style="border:none; text-align:left;">(3.14－2)×8＝1.14×8＝9.12</span></div>
           <div class="ws-ans-line">答：大約 <span class="ws-blank-line">9.12</span> 平方公分</div>`,
         C: `
-          <div>① 小格邊長：4÷2＝<span class="ws-blank-line">2</span></div>
+          <div>① 半徑（小格邊長）：4÷2＝<span class="ws-blank-line">2</span></div>
           <div>② 小 1/4 圓：2×2×3.14×1/4＝<span class="ws-blank-line">3.14</span></div>
-          <div>③ 1 片花瓣：3.14×2－2×2＝<span class="ws-blank-line">2.28</span></div>
-          <div>④ 4 片花瓣：2.28×4＝<span class="ws-blank-line">9.12</span></div>
+          <div>③ 1 個半片花瓣：3.14－2×2÷2＝<span class="ws-blank-line">1.14</span></div>
+          <div>④ 8 個半片花瓣：1.14×8＝<span class="ws-blank-line">9.12</span></div>
           <div class="ws-ans-line">答：大約 <span class="ws-blank-line">9.12</span> 平方公分</div>`
       }
     },

@@ -2,12 +2,13 @@
   'use strict';
 
   const appState = {
-    mode: 'guided', // 'guided' (完全引導) | 'semi' (半引導) | 'independent' (獨立操作)
+    mode: 'guided',
     level: 1,
     sideCm: 10,
     stepIndex: 0,
     unlockedMaxStep: 0,
-    method: 'overlap',
+    method: 'boy',
+    methodsExpanded: false,
     showGrid: false,
     zoomCell: false,
     fixTrap: false,
@@ -15,7 +16,9 @@
     isFullscreen: false,
     isAutoDemo: false,
     demoTimer: null,
-    highlightShapeId: null
+    highlightShapeId: null,
+    count8Order: [],
+    brushOn: false
   };
 
   function getDefaultSideForLevel(levelId) {
@@ -25,8 +28,8 @@
   }
 
   function getDefaultMethodForLevel(levelId) {
-    if (levelId === 1) return 'overlap';
-    if (levelId === 2) return 'petal4';
+    if (levelId === 1) return 'boy';
+    if (levelId === 2) return 'girl8';
     if (levelId === 3) return 'translate';
     return 'oneByTwo';
   }
@@ -57,7 +60,6 @@
       btn.classList.toggle('is-active', btn.dataset.mode === mode);
     });
 
-    // 完全引導模式隱藏進階滑桿，只顯示固定階段大按鈕
     const sliderWrap = document.getElementById('explode-slider-wrap');
     if (sliderWrap) {
       sliderWrap.hidden = mode === 'guided';
@@ -79,6 +81,7 @@
     appState.fixTrap = false;
     appState.showSticky = false;
     appState.highlightShapeId = null;
+    appState.count8Order = [];
     appState.method = getDefaultMethodForLevel(levelId);
     appState.sideCm = getDefaultSideForLevel(levelId);
 
@@ -114,6 +117,7 @@
       return;
     }
 
+    clearBrush();
     renderFormalLevel(true);
   }
 
@@ -121,9 +125,27 @@
     return window.MathData.getLevelData(appState.level, appState.sideCm, appState.method);
   }
 
+  function onCountHalfPetal(idx) {
+    if (appState.count8Order.includes(idx)) return; // 重複點擊不重複累加
+    appState.count8Order.push(idx);
+    renderFormalLevel(true);
+
+    const blankEl = document.getElementById('count8-blank');
+    if (blankEl) blankEl.textContent = String(appState.count8Order.length);
+
+    if (appState.count8Order.length === 8) {
+      const box = document.getElementById('translator-box');
+      if (box) {
+        box.textContent = '✅ 數完了！4 片花瓣 ＝ 8 個半片花瓣，接著乘以 8！';
+        box.hidden = false;
+      }
+      window.TtsRuby.speakText('四片花瓣等於八個半片花瓣！');
+    }
+  }
+
   function renderFormalLevel(resetCanvas) {
     const translatorBox = document.getElementById('translator-box');
-    if (translatorBox) {
+    if (translatorBox && appState.count8Order.length < 8) {
       translatorBox.hidden = true;
       translatorBox.textContent = '';
     }
@@ -139,7 +161,6 @@
     if (qTag) qTag.textContent = data.tag;
     if (qText) qText.textContent = data.question;
 
-    // 邊長切換
     const sizeGroup = document.getElementById('size-btn-group');
     if (sizeGroup) {
       sizeGroup.innerHTML = data.allowedSizes.map((sz) => `
@@ -151,12 +172,12 @@
         btn.addEventListener('click', () => {
           stopAutoDemo();
           appState.sideCm = Number(btn.dataset.size);
+          appState.count8Order = [];
           renderFormalLevel(true);
         });
       });
     }
 
-    // 關卡專屬工具
     const levelTools = document.getElementById('level-tools');
     if (levelTools) {
       let toolsHtml = '';
@@ -181,9 +202,19 @@
       });
     }
 
-    // 解法切換（禁止同時播放或混合）
+    // 可收合解法選單（不讓三套步驟同時占據主畫面）
     const strategySwitch = document.getElementById('strategy-switch');
+    const toggleMethodsBtn = document.getElementById('btn-toggle-methods');
     if (strategySwitch) {
+      strategySwitch.hidden = !appState.methodsExpanded;
+      if (toggleMethodsBtn) {
+        toggleMethodsBtn.setAttribute('aria-expanded', String(appState.methodsExpanded));
+        const activeMethod = data.methods.find((m) => m.id === appState.method) || data.methods[0];
+        toggleMethodsBtn.textContent = appState.methodsExpanded
+          ? '📂 收合解法 ▴'
+          : `📂 ${activeMethod.label.split('：')[0]} ▾`;
+      }
+
       strategySwitch.innerHTML = data.methods.map((m) => `
         <button type="button" class="chip-btn ${appState.method === m.id ? 'is-active' : ''}" data-method="${m.id}">
           ${m.label}
@@ -195,27 +226,28 @@
           appState.method = btn.dataset.method;
           appState.stepIndex = 0;
           appState.unlockedMaxStep = 0;
+          appState.count8Order = [];
           renderFormalLevel(true);
         });
       });
     }
 
-    // 三區同步：1. 固定原圖區
     window.Levels.renderOriginalFigure(appState.level, appState.sideCm, appState.highlightShapeId || currentStep.focusShape);
 
-    // 三區同步：2. 操作示範區
-    if (resetCanvas || appState.level === 2 || appState.level === 3) {
-      window.Levels.renderOperationCanvas(appState.level, appState, currentStep);
+    if (resetCanvas || appState.level === 1 || appState.level === 2 || appState.level === 3) {
+      window.Levels.renderOperationCanvas(appState.level, appState, currentStep, { onCountHalfPetal });
       window.CanvasDrag.setExplodeRatio(0, true);
     }
 
-    // 三區同步：3. 拆解結果區
     renderResultZone(currentStep);
-
-    // 步驟選擇列與畫布算式條
     renderStepQuickBar(steps);
     renderDemoFormulaBar(steps);
     renderStepCards(steps);
+
+    const blankEl = document.getElementById('count8-blank');
+    if (blankEl && appState.count8Order.length > 0) {
+      blankEl.textContent = String(appState.count8Order.length);
+    }
   }
 
   function renderResultZone(step) {
@@ -248,7 +280,7 @@
     if (!pillsGroup) return;
     pillsGroup.innerHTML = steps.map((st, idx) => `
       <button type="button" class="step-pill-btn ${idx === appState.stepIndex ? 'is-active' : ''}" data-quick-step="${idx}">
-        ${st.sop || `STEP ${idx + 1}`}
+        ${st.sop || `步驟 ${idx + 1}`}
       </button>
     `).join('');
 
@@ -285,12 +317,8 @@
       container.innerHTML = steps.map((st, idx) => {
         const isCurrent = idx === appState.stepIndex;
         const isDone = idx < appState.stepIndex;
-        // 完全引導模式：一次聚焦一個步驟，非目前步驟適度淡化
         const dimClass = appState.mode === 'guided' && !isCurrent ? 'is-dimmed' : '';
         const cls = isCurrent ? 'is-current' : (isDone ? 'is-done' : '');
-
-        // 依教學模式調整呈現：完全引導提供結構化填空或完整算式；半引導/獨立操作提供填空驗證
-        const showBlanks = appState.mode !== 'independent' ? st.blankHtml : st.blankHtml;
 
         return `
           <article class="step-card ${cls} ${dimClass}" data-step="${idx}">
@@ -300,7 +328,7 @@
             <p class="step-desc">${st.desc}</p>
             ${st.visualHtml || ''}
             <div class="step-formula">
-              ${appState.mode === 'guided' ? st.formulaHtml : showBlanks}
+              ${appState.mode === 'guided' ? st.formulaHtml : st.blankHtml}
             </div>
             ${appState.mode === 'guided' && st.blankHtml !== st.formulaHtml ? `
               <div class="step-formula" style="margin-top:6px;">練習填空：${st.blankHtml}</div>
@@ -318,7 +346,6 @@
         });
       });
 
-      // 結構化數字填空即時檢查（無刺耳音效，只用溫和綠色/黃色回饋）
       container.querySelectorAll('.step-blank-input').forEach((input) => {
         input.addEventListener('input', () => {
           const val = parseFloat(input.value.trim());
@@ -367,16 +394,12 @@
       appState.showSticky = true;
     }
 
-    renderFormalLevel(appState.level === 2 || appState.level === 3);
+    renderFormalLevel(true);
 
     const step = data.steps[clamped];
     if (step && step.demoAction) {
-      if (step.demoAction.poses) {
-        window.CanvasDrag.applyStepPoses(step.demoAction.poses);
-      }
-      if (step.demoAction.explode !== undefined) {
-        window.CanvasDrag.setExplodeRatio(step.demoAction.explode, true);
-      }
+      if (step.demoAction.poses) window.CanvasDrag.applyStepPoses(step.demoAction.poses);
+      if (step.demoAction.explode !== undefined) window.CanvasDrag.setExplodeRatio(step.demoAction.explode, true);
     }
   }
 
@@ -433,6 +456,67 @@
     return step ? step.shortVoice : data.question;
   }
 
+  /* 畫筆標記功能 */
+  let brushDrawing = false;
+  function clearBrush() {
+    const cvs = document.getElementById('draw-canvas');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    if (ctx) ctx.clearRect(0, 0, cvs.width, cvs.height);
+  }
+
+  function initBrush() {
+    const cvs = document.getElementById('draw-canvas');
+    const btnToggle = document.getElementById('btn-brush-toggle');
+    const btnClear = document.getElementById('btn-brush-clear');
+    if (!cvs) return;
+
+    function resizeCanvas() {
+      const rect = cvs.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        cvs.width = rect.width;
+        cvs.height = rect.height;
+      }
+    }
+
+    if (btnToggle) {
+      btnToggle.addEventListener('click', () => {
+        appState.brushOn = !appState.brushOn;
+        cvs.classList.toggle('is-active', appState.brushOn);
+        btnToggle.setAttribute('aria-pressed', String(appState.brushOn));
+        btnToggle.textContent = appState.brushOn ? '✏️ 畫筆：開' : '✏️ 畫筆：關';
+        if (appState.brushOn) resizeCanvas();
+      });
+    }
+    if (btnClear) {
+      btnClear.addEventListener('click', clearBrush);
+    }
+
+    cvs.addEventListener('pointerdown', (e) => {
+      if (!appState.brushOn) return;
+      if (cvs.width === 0) resizeCanvas();
+      const rect = cvs.getBoundingClientRect();
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+      brushDrawing = true;
+      ctx.strokeStyle = '#dc2626';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    });
+    cvs.addEventListener('pointermove', (e) => {
+      if (!brushDrawing || !appState.brushOn) return;
+      const rect = cvs.getBoundingClientRect();
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+      ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+      ctx.stroke();
+    });
+    window.addEventListener('pointerup', () => { brushDrawing = false; });
+    window.addEventListener('resize', resizeCanvas);
+  }
+
   function initTheme() {
     const saved = localStorage.getItem('sector_lab_theme') || 'dopamine-blue';
     applyTheme(saved);
@@ -461,6 +545,14 @@
       btn.addEventListener('click', () => setLevel(Number(btn.dataset.level)));
     });
 
+    const btnToggleMethods = document.getElementById('btn-toggle-methods');
+    if (btnToggleMethods) {
+      btnToggleMethods.addEventListener('click', () => {
+        appState.methodsExpanded = !appState.methodsExpanded;
+        renderFormalLevel(false);
+      });
+    }
+
     const btnAutoDemo = document.getElementById('btn-auto-demo');
     if (btnAutoDemo) btnAutoDemo.addEventListener('click', toggleAutoDemo);
 
@@ -484,7 +576,7 @@
     if (btnFsNext) btnFsNext.addEventListener('click', () => { stopAutoDemo(); goToStep(appState.stepIndex + 1); });
     if (stageWrap) {
       stageWrap.addEventListener('dblclick', (e) => {
-        if (e.target.closest('.draggable-piece')) return;
+        if (e.target.closest('.draggable-piece, .count8-half')) return;
         setFullscreen(!appState.isFullscreen);
       });
     }
@@ -496,6 +588,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     initTheme();
+    initBrush();
     window.TtsRuby.init({ getSpeechText: getCurrentSpeechText });
     window.Level0.init({ onEnterFormal: () => setLevel(1) });
     window.CanvasDrag.init({

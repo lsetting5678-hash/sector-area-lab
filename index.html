@@ -175,7 +175,12 @@
               <g id="layer-rotation-guide"></g>
               <!-- 尺寸與身分標註 -->
               <g id="layer-labels"></g>
+              <!-- 關卡二：8 個半片花瓣互動計數圖層 -->
+              <g id="layer-count8"></g>
             </svg>
+
+            <!-- 畫筆標記層（開啟畫筆模式時啟用） -->
+            <canvas id="draw-canvas" class="draw-canvas" aria-hidden="true"></canvas>
 
             <div class="snap-toast" id="snap-toast" aria-live="polite" hidden>✨ 已對齊目標位置！</div>
           </div>
@@ -201,6 +206,12 @@
             <button type="button" id="btn-rotate-piece" class="action-btn" title="慢速示範旋轉 90°（先顯示目標輪廓）">
               ↻ 慢速旋轉 90°
             </button>
+            <button type="button" id="btn-brush-toggle" class="action-btn" aria-pressed="false" title="開啟或關閉畫筆標記">
+              ✏️ 畫筆：關
+            </button>
+            <button type="button" id="btn-brush-clear" class="action-btn" title="清除畫筆筆跡">
+              🧹 清除畫筆
+            </button>
             <button type="button" id="btn-reset-pieces" class="action-btn" title="將所有圖形歸位">
               ↺ 歸位
             </button>
@@ -220,11 +231,16 @@
         </div>
       </section>
 
-      <!-- 右側：階梯式 7 步 SOP 解題引導卡 -->
+      <!-- 右側：階梯式解題引導卡（解法選單可收合） -->
       <aside class="guide-panel" id="guide-panel" aria-label="階梯式引導解題卡">
         <div class="guide-header">
-          <h2 class="guide-title" id="guide-title">解題步驟引導</h2>
-          <div class="strategy-switch" id="strategy-switch"></div>
+          <div class="guide-header-top">
+            <h2 class="guide-title" id="guide-title">解題步驟引導</h2>
+            <button type="button" id="btn-toggle-methods" class="chip-btn" aria-expanded="false" title="展開或收合解法選單">
+              📂 解法選單 ▾
+            </button>
+          </div>
+          <div class="strategy-switch" id="strategy-switch" hidden></div>
         </div>
 
         <!-- 全站一致數學功能色圖例（搭配框線與紋理） -->
